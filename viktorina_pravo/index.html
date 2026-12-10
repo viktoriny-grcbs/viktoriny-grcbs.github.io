@@ -65,7 +65,7 @@
       <p class="sub">10 вопросов • Проверь свои знания</p>
     </header>
     <div class="content" id="app">
-      <div class="topline"><span id="counter">Вопрос 1 из 10</span><span id="kind">Один правильный ответ</span></div>
+      <div class="topline" style="display:none"><span id="counter"></span><span id="kind" hidden></span></div>
       <div class="track"><div class="fill" id="progress"></div></div>
       <h2 class="question" id="question"></h2>
       <p class="note" id="note"></p>
@@ -100,9 +100,10 @@
     const q = questions[index];
     $('counter').textContent = `Вопрос ${index + 1} из ${questions.length}`;
     $('kind').textContent = kindName(q);
+    $('counter').parentElement.style.display = (index === 0 && !results.length) ? 'none' : 'flex';
     $('progress').style.width = `${index / questions.length * 100}%`;
     $('question').textContent = q.question;
-    $('note').textContent = q.type === 'multi' ? 'Можно выбрать несколько вариантов.' : 'Выберите один вариант ответа.';
+    $('note').textContent = q.type === 'multi' ? 'Нужно выбрать несколько вариантов.' : 'Выберите один вариант ответа.';
     $('answers').innerHTML = '';
     $('feedback').className = 'feedback';
     $('feedback').textContent = '';
@@ -156,6 +157,7 @@
     explanation.textContent = q.explain || '';
     fb.appendChild(explanation);
     $('next').disabled = false;
+    $('counter').parentElement.style.display = 'flex';
     $('next').textContent = index === questions.length - 1 ? 'Посмотреть результат' : 'Следующий вопрос';
     $('progress').style.width = `${(index + 1) / questions.length * 100}%`;
   }
@@ -187,21 +189,31 @@
     document.getElementById('again').addEventListener('click', reset);
   }
 
+  function nextStep() {
+    if (!locked) {
+      submit();
+      return;
+    }
+    index++;
+    if (index < questions.length) render();
+    else finish();
+  }
+
   function reset() {
     index = 0; score = 0; results = [];
     app.innerHTML = `
-      <div class="topline"><span id="counter"></span><span id="kind"></span></div>
+      <div class="topline" style="display:none"><span id="counter"></span><span id="kind"></span></div>
       <div class="track"><div class="fill" id="progress"></div></div>
       <h2 class="question" id="question"></h2><p class="note" id="note"></p>
       <div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div>
       <div class="actions"><button class="secondary" id="restart" type="button">Начать заново</button><button class="primary" id="next" type="button" disabled>Ответить</button></div>`;
     $('restart').addEventListener('click', reset);
-    $('next').addEventListener('click', () => locked ? (index++, index < questions.length ? render() : finish()) : submit());
+    $('next').addEventListener('click', nextStep);
     render();
   }
 
   $('restart').addEventListener('click', reset);
-  $('next').addEventListener('click', submit);
+  $('next').addEventListener('click', nextStep);
   render();
 })();
 </script>
