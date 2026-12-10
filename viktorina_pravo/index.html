@@ -31,6 +31,7 @@
     .answer{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border:1px solid #dfe4ee;border-radius:12px;background:#fff;color:#202638;font:inherit;cursor:pointer;transition:.15s}
     .answer:hover{border-color:#9aabf5;background:#f8f9ff}
     .answer.selected{border-color:#4263eb;background:#eef2ff;box-shadow:inset 0 0 0 1px #4263eb}
+.answer.wrong{border-color:#e8aaaa;background:#fff0f0;box-shadow:inset 0 0 0 1px #e8aaaa;color:#8f2929}
     .answer:disabled{cursor:default;opacity:1}
     .marker{width:24px;height:24px;flex:0 0 24px;border:1.5px solid #aeb7c9;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700}
     .answer.truefalse .marker{border-radius:50%}
@@ -145,6 +146,7 @@
     [...$('answers').children].forEach((el, n) => {
       el.disabled = true;
       if (q.correct.includes(n)) el.classList.add('selected');
+      if (chosen.includes(n) && !q.correct.includes(n)) el.classList.add('wrong');
       el.querySelector('.marker').textContent = q.correct.includes(n) ? '✓' : (q.type === 'multi' ? '' : q.type === 'truefalse' ? '' : String.fromCharCode(65+n));
     });
     const fb = $('feedback');
